@@ -1,0 +1,102 @@
+package menu;
+
+import controladores.ControladorCuenta;
+import controladores.ControladorViajes;
+import excepciones.*;
+import usuarios.Usuario;
+import vehiculos.Estacion;
+import javax.swing.*;
+import java.util.List;
+
+public class MenuUsuario extends Menu{
+    private ControladorCuenta controladorCuenta;
+    private ControladorViajes controladorViajes;
+
+    public MenuUsuario(ControladorCuenta controladorCuenta, ControladorViajes controladorViajes) {
+
+        this.controladorCuenta = controladorCuenta;
+        this.controladorViajes = controladorViajes;
+
+    }
+
+    public void registrarUsuario() {
+        String nombre = JOptionPane.showInputDialog("Nombre:");
+        if(nombre == null) return;
+        String documento = JOptionPane.showInputDialog("Documento:");
+        if(documento == null) return;
+        String email = JOptionPane.showInputDialog("Email:");
+        if (email == null) return;
+
+        try {
+            Usuario usuario = controladorCuenta.registrarUsuario(nombre, documento, email);
+            JOptionPane.showMessageDialog(null,"Usuario registrado: " + nombre + ", Email: " +email);
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            JOptionPane.showMessageDialog(null, "Error: " + e.getMessage());
+        }
+    }
+
+    public void agregarSaldo() {
+        String documento = JOptionPane.showInputDialog("Documento:");
+        if(documento == null) return;
+        Double importe = leerDouble("Importe que desea agregar: ");
+        if(importe == null) return;
+        String medioPago = JOptionPane.showInputDialog("Medio de pago:");
+        if (medioPago == null) return;
+
+        try {
+            double nuevoSaldo = controladorCuenta.agregarSaldo(documento, importe, medioPago);
+            JOptionPane.showMessageDialog(null,"Saldo agregado correctamente. Nuevo saldo: $" + nuevoSaldo);
+        } catch (ImporteInvalidoException | UsuarioNoEncontradoException e) {
+            JOptionPane.showMessageDialog(null,"Error: " + e.getMessage());
+        }
+    }
+
+    public void retirarVehiculo() {
+        String documento = JOptionPane.showInputDialog("Documento:");
+        if(documento == null) return;
+        String codigoEstacion = JOptionPane.showInputDialog("Código de estación:");
+        if(codigoEstacion == null) return;
+        String codigoVehiculo = JOptionPane.showInputDialog("Código de vehículo:");
+        if (codigoVehiculo == null) return;
+
+        try {
+            controladorViajes.retirarVehiculo(documento, codigoVehiculo, codigoEstacion);
+            JOptionPane.showMessageDialog(null,"Vehículo retirado. Buen viaje!");
+        } catch (UsuarioNoEncontradoException | EstacionNoEncontradaException | VehiculoNoDisponibleException | RetiroNoPermitidoException e) {
+            JOptionPane.showMessageDialog(null,"Error: " + e.getMessage());
+        }
+    }
+
+    public void devolverVehiculo() {
+        String documento = JOptionPane.showInputDialog("Documento:");
+        if (documento == null) return;
+        String codigoEstacion = JOptionPane.showInputDialog("Código de estación de devolución:");
+        if (codigoEstacion == null) return;
+
+        try {
+            double costo = controladorViajes.devolverVehiculo(documento, codigoEstacion);
+            JOptionPane.showMessageDialog(null,"Vehículo devuelto. Costo del viaje: $" + costo);
+        } catch (EstacionLlenaException e) {
+            List<Estacion> cercanas = controladorViajes.recomendarEstacionesCercanas(codigoEstacion);
+            String mensaje = e.getMessage() + "\n\nEstaciones cercanas con lugar disponible:\n";
+            for (Estacion estacion : cercanas) {
+                mensaje += estacion.toString() + "\n";
+            }
+            JOptionPane.showMessageDialog(null, mensaje);
+        } catch (UsuarioNoEncontradoException | EstacionNoEncontradaException | NoTieneViajeAbiertoException e) {
+            JOptionPane.showMessageDialog(null,"Error: " + e.getMessage());
+        }
+    }
+
+    public void suscribirPlanMensual() {
+        String documento = JOptionPane.showInputDialog("Documento:");
+        if (documento == null) return;
+
+        try {
+            controladorCuenta.suscribirPlanMensual(documento);
+            JOptionPane.showMessageDialog(null,"Te suscribiste al plan mensual.");
+        } catch (SaldoInsuficienteException | PlanMensualActivoException | ImporteInvalidoException | UsuarioNoEncontradoException e) {
+            JOptionPane.showMessageDialog(null,"Error: " + e.getMessage());
+        }
+    }
+}
